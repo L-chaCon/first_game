@@ -1,41 +1,22 @@
 // macOS platform layer.
 // Objective-C++ because Cocoa (windows, events) is an Objective-C API.
-// Matches HMH Day 002 (Opening a Win32 Window): https://guide.handmadehero.org/code/day002/
+// HMH Days 002-005: https://guide.handmadehero.org/code/day002/
 // See docs/win32-to-macos.md for what replaces each Win32 call.
 
+// OS headers FIRST. Our `#define internal static` would break them: macOS headers
+// use `internal` as a parameter name.
 #import <Cocoa/Cocoa.h>
-#include <stdint.h>
+#import <QuartzCore/QuartzCore.h>
 #include <stdio.h>
+#include <sys/mman.h>
+#include <unistd.h>
 
-// The three meanings of "static", given readable names (HMH Day 002).
-#define internal static        // function visible only in this file
-#define local_persist static   // local variable that keeps its value between calls
-#define global_variable static // global visible only in this file
-
-typedef int8_t int8;
-typedef int16_t int16;
-typedef int32_t int32;
-typedef int64_t int64;
-typedef uint8_t uint8;
-typedef uint16_t uint16;
-typedef uint32_t uint32;
-typedef uint64_t uint64;
-typedef int32 bool32;
-typedef float real32;
-typedef double real64;
-
-#if HANDMADE_SLOW
-// Stops in the debugger on the failing line (SIGTRAP). Without a debugger, the program crashes.
-#define Assert(Expression)     \
-    if(!(Expression))          \
-    {                          \
-        __builtin_debugtrap(); \
-    }
-#else
-#define Assert(Expression)
-#endif
+// Unity build: the game layer is compiled as part of this same file.
+// Later (HMH Day 021) it becomes a separate .dylib we can hot reload.
+#include "handmade.cpp"
 
 global_variable bool GlobalRunning;
+global_variable game_offscreen_buffer GlobalBackbuffer;
 
 // --- Cocoa delegates ---------------------------------------------------------
 // Cocoa reports some things (window closed, app asked to quit) by calling methods
@@ -73,6 +54,135 @@ MacCreateMainMenu(void)
     [NSApp setMainMenu:MenuBar];
 }
 
+// --- Back buffer (HMH Days 003-005) ----------------------------------------------
+
+// Ask the OS for memory directly (mmap = macOS's VirtualAlloc). Comes back zeroed (black).
+// Fixed size: the window stretches it when resized, like Casey does in Day 005.
+internal void
+MacAllocateBackbuffer(game_offscreen_buffer *Buffer, int32 Width, int32 Height)
+{
+    Buffer->Width = Width;
+    Buffer->Height = Height;
+    Buffer->BytesPerPixel = 4;
+    Buffer->Pitch = Width * Buffer->BytesPerPixel;
+
+    size_t MemorySize = (size_t)Buffer->Pitch * Buffer->Height;
+    Buffer->Memory = mmap(0, MemorySize, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    Assert(Buffer->Memory != MAP_FAILED);
+}
+
+// The view's layer shows an image. "Layer-hosting": we own the layer, AppKit won't draw over it.
+internal void
+MacSetupWindowLayer(NSWindow *Window)
+{
+    NSView *View = [Window contentView];
+    CALayer *Layer = [CALayer layer];
+    Layer.contentsGravity = kCAGravityResizeAspect; // keep aspect ratio, black bars if needed
+    Layer.magnificationFilter = kCAFilterNearest;   // sharp pixels when scaled up (pixel art)
+    Layer.backgroundColor = CGColorGetConstantColor(kCGColorBlack);
+    [View setLayer:Layer];
+    [View setWantsLayer:YES];
+}
+
+// Hand the finished frame to the OS (macOS's StretchDIBits).
+internal void
+MacDisplayBufferInWindow(game_offscreen_buffer *Buffer, NSWindow *Window)
+{
+    local_persist CGColorSpaceRef ColorSpace = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+
+    // Copy the pixels, so we can start drawing the next frame while the OS is still
+    // showing this one. ~2 MB per frame: fine for now.
+    size_t MemorySize = (size_t)Buffer->Pitch * Buffer->Height;
+    CFDataRef Data = CFDataCreate(0, (const UInt8 *)Buffer->Memory, MemorySize);
+    CGDataProviderRef Provider = CGDataProviderCreateWithCFData(Data);
+
+    // 32 bits per pixel, read as a little-endian uint32 0xXXRRGGBB, top byte ignored.
+    // That's exactly the layout game_offscreen_buffer promises the game.
+    CGBitmapInfo BitmapInfo = (CGBitmapInfo)kCGBitmapByteOrder32Little | (CGBitmapInfo)kCGImageAlphaNoneSkipFirst;
+    CGImageRef Image = CGImageCreate(Buffer->Width, Buffer->Height, 8, 32, Buffer->Pitch,
+                                     ColorSpace, BitmapInfo, Provider, 0, false,
+                                     kCGRenderingIntentDefault);
+
+    // Swap the image in. Disable the default cross-fade animation Core Animation would add.
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    [[Window contentView] layer].contents = (__bridge id)Image;
+    [CATransaction commit];
+
+    CGImageRelease(Image);
+    CGDataProviderRelease(Provider);
+    CFRelease(Data);
+}
+
+// --- Events ----------------------------------------------------------------------
+
+internal void
+MacProcessEvent(NSEvent *Event, NSWindow *Window)
+{
+    bool32 ForwardToCocoa = true;
+
+    switch([Event type])
+    {
+        case NSEventTypeMouseMoved:
+        case NSEventTypeLeftMouseDragged:
+        case NSEventTypeLeftMouseDown:
+        case NSEventTypeLeftMouseUp:
+        case NSEventTypeRightMouseDown:
+        case NSEventTypeRightMouseUp:
+        {
+            // Cocoa's origin is bottom-left. Games usually want top-left, so flip Y.
+            // Units are window "points", not back-buffer pixels yet (that mapping comes with input, Day 006).
+            NSPoint P = [Event locationInWindow];
+            real32 ContentHeight = (real32)[[Window contentView] bounds].size.height;
+            real32 MouseX = (real32)P.x;
+            real32 MouseY = ContentHeight - (real32)P.y;
+
+            const char *Name = "move";
+            switch([Event type])
+            {
+                case NSEventTypeLeftMouseDown:    Name = "left down"; break;
+                case NSEventTypeLeftMouseUp:      Name = "left up"; break;
+                case NSEventTypeRightMouseDown:   Name = "right down"; break;
+                case NSEventTypeRightMouseUp:     Name = "right up"; break;
+                case NSEventTypeLeftMouseDragged: Name = "drag"; break;
+                default:                          break;
+            }
+            printf("mouse %-10s x=%7.1f y=%7.1f\n", Name, MouseX, MouseY);
+        }
+        break;
+
+        case NSEventTypeKeyDown:
+        case NSEventTypeKeyUp:
+        {
+            bool32 IsDown = ([Event type] == NSEventTypeKeyDown);
+            uint16 KeyCode = [Event keyCode]; // physical key, layout-independent
+            bool32 IsRepeat = IsDown && [Event isARepeat];
+            printf("key  %-4s code=%3u%s\n", IsDown ? "down" : "up", KeyCode,
+                   IsRepeat ? " (repeat)" : "");
+
+            if(KeyCode == 53) // Escape
+            {
+                GlobalRunning = false;
+            }
+
+            // Only pass Cmd+key to Cocoa (so Cmd+Q hits the menu).
+            // Plain keys would go nowhere and make the system "beep".
+            if(!([Event modifierFlags] & NSEventModifierFlagCommand))
+            {
+                ForwardToCocoa = false;
+            }
+        }
+        break;
+
+        default: break;
+    }
+
+    if(ForwardToCocoa)
+    {
+        [NSApp sendEvent:Event];
+    }
+}
+
 int
 main(int ArgCount, const char **Args)
 {
@@ -105,84 +215,43 @@ main(int ArgCount, const char **Args)
         [Window setReleasedWhenClosed:NO]; // we own its lifetime, not Cocoa
         [Window setAcceptsMouseMovedEvents:YES];
         [Window center];
+        MacSetupWindowLayer(Window);
         [Window makeKeyAndOrderFront:nil];
         [NSApp activateIgnoringOtherApps:YES];
 
-        // --- Our own loop (HMH owns the loop; we don't call [NSApp run]) ----------
-        // For now we *wait* for each event (like GetMessage in Day 002).
-        // Once we draw every frame we'll switch to *polling* (like PeekMessage, Day 004).
+        MacAllocateBackbuffer(&GlobalBackbuffer, 960, 540);
+
+        int32 XOffset = 0;
+        int32 YOffset = 0;
+
+        // --- Game loop (HMH Day 004) ----------------------------------------------------
+        // Every frame: drain all pending events WITHOUT waiting (polling, like PeekMessage),
+        // then draw, then show the frame.
         GlobalRunning = true;
         while(GlobalRunning)
         {
             @autoreleasepool
             {
-                NSEvent *Event = [NSApp nextEventMatchingMask:NSEventMaskAny
-                                                    untilDate:[NSDate distantFuture]
-                                                       inMode:NSDefaultRunLoopMode
-                                                      dequeue:YES];
-                bool32 ForwardToCocoa = true;
-
-                switch([Event type])
+                NSEvent *Event;
+                while((Event = [NSApp nextEventMatchingMask:NSEventMaskAny
+                                                  untilDate:[NSDate distantPast] // don't wait
+                                                     inMode:NSDefaultRunLoopMode
+                                                    dequeue:YES]))
                 {
-                    case NSEventTypeMouseMoved:
-                    case NSEventTypeLeftMouseDragged:
-                    case NSEventTypeLeftMouseDown:
-                    case NSEventTypeLeftMouseUp:
-                    case NSEventTypeRightMouseDown:
-                    case NSEventTypeRightMouseUp:
-                    {
-                        // Cocoa's origin is bottom-left. Games usually want top-left, so flip Y.
-                        // Units are "points", not pixels (on Retina, 1 point = 2 pixels).
-                        NSPoint P = [Event locationInWindow];
-                        real32 ContentHeight = (real32)[[Window contentView] bounds].size.height;
-                        real32 MouseX = (real32)P.x;
-                        real32 MouseY = ContentHeight - (real32)P.y;
-
-                        const char *Name = "move";
-                        switch([Event type])
-                        {
-                            case NSEventTypeLeftMouseDown:    Name = "left down"; break;
-                            case NSEventTypeLeftMouseUp:      Name = "left up"; break;
-                            case NSEventTypeRightMouseDown:   Name = "right down"; break;
-                            case NSEventTypeRightMouseUp:     Name = "right up"; break;
-                            case NSEventTypeLeftMouseDragged: Name = "drag"; break;
-                            default:                          break;
-                        }
-                        printf("mouse %-10s x=%7.1f y=%7.1f\n", Name, MouseX, MouseY);
-                    }
-                    break;
-
-                    case NSEventTypeKeyDown:
-                    case NSEventTypeKeyUp:
-                    {
-                        bool32 IsDown = ([Event type] == NSEventTypeKeyDown);
-                        uint16 KeyCode = [Event keyCode]; // physical key, layout-independent
-                        bool32 IsRepeat = IsDown && [Event isARepeat];
-                        printf("key  %-4s code=%3u%s\n", IsDown ? "down" : "up", KeyCode,
-                               IsRepeat ? " (repeat)" : "");
-
-                        if(KeyCode == 53) // Escape
-                        {
-                            GlobalRunning = false;
-                        }
-
-                        // Only pass Cmd+key to Cocoa (so Cmd+Q hits the menu).
-                        // Plain keys would go nowhere and make the system "beep".
-                        if(!([Event modifierFlags] & NSEventModifierFlagCommand))
-                        {
-                            ForwardToCocoa = false;
-                        }
-                    }
-                    break;
-
-                    default: break;
+                    MacProcessEvent(Event, Window);
                 }
 
-                if(ForwardToCocoa)
-                {
-                    [NSApp sendEvent:Event];
-                }
+                RenderWeirdGradient(&GlobalBackbuffer, XOffset, YOffset);
+                MacDisplayBufferInWindow(&GlobalBackbuffer, Window);
+
+                ++XOffset;
+                YOffset += 2;
+
                 fflush(stdout);
+
+                // TEMPORARY: ~60 frames per second so the CPU doesn't spin at 100%.
+                // Replaced by real frame timing in HMH Day 018.
+                usleep(16000);
             }
         }
 

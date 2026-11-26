@@ -15,6 +15,6 @@ CommonFlags="-g -O0 -std=c++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-f
   -Wno-unused-variable -fno-exceptions -fno-rtti -fobjc-arc \
   -DHANDMADE_INTERNAL=1 -DHANDMADE_SLOW=1"
 
-clang++ $CommonFlags code/macos_handmade.mm -o build/handmade -framework Cocoa
+clang++ $CommonFlags code/macos_handmade.mm -o build/handmade -framework Cocoa -framework QuartzCore
 
 echo "Built build/handmade"

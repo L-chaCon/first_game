@@ -13,6 +13,9 @@
 - 2026-11-26 — Commits as we go, author montt.octavio@gmail.com (set in repo-local git config).
 - 2026-11-26 — No triangle-first. 2D software renderer builds up: pixels → rectangles → bitmaps → text. A triangle rasterizer is an optional side exercise only.
 - 2026-11-26 — Watch HMH episodes alongside each step, not all upfront.
+- 2026-11-26 — Formatting: Casey style via `.clang-format` (repo) and `~/.clang-format` (dotfiles, stowed) as the default for all C/C++.
+- 2026-11-26 — Platform `.mm` includes OS headers before `handmade.cpp` (`#define internal` breaks macOS headers).
+- 2026-11-26 — Temporary `usleep(16000)` frame cap until real frame timing (HMH Day 018).
 
 ## Open questions
 - Linux: X11 (via XWayland) or native Wayland? Decide when we get there.
