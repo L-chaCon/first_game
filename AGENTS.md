@@ -1,0 +1,35 @@
+# AGENTS.md — instructions for AI assistants on this repo
+
+## What this project is
+A first game **and** its engine, written from scratch to learn, following the approach of
+Casey Muratori's *Handmade Hero* (HMH). The owner has no gamedev experience and is learning
+by doing. Speed of learning matters more than polish.
+
+Read `docs/README.md` first. It lists all docs.
+
+## Who does what
+- **AI owns the platform layers** (macOS now, Linux later, Switch someday): window, input,
+  audio, timing, memory, file I/O, hot reload. Write them fully, keep them readable, comment
+  the OS-specific parts.
+- **The game layer is the learning area.** AI can write code there too, but explain the
+  concepts as you go and prefer small steps the owner can follow.
+- The game layer **never** includes OS headers. It talks to the platform only through
+  `code/handmade_platform.h`. See the portability rules in `docs/architecture.md`.
+
+## How to work
+- Explain concepts when introducing them (the owner asks often; answer plainly).
+- When a step matches an HMH episode, cite it (e.g. "HMH Day 021 — Loading Game Code
+  Dynamically", https://guide.handmadehero.org/code/day021/). HMH Days 1–25 are Win32; point
+  to the reasoning and use `docs/win32-to-macos.md` for the macOS equivalent.
+- Keep `docs/` updated: decisions in `docs/decisions.md`, progress in `docs/roadmap.md`,
+  concept notes in `docs/concepts/`.
+- Follow `docs/style.md` (C-style C++, unity build, no external libraries, no STL).
+- Build with `./build.sh`. No CMake, no Xcode project.
+- Owner uses Neovim + terminal. Debugger is lldb.
+
+## Git
+- Commit as we go, in small commits with clear messages.
+- **Author must be montt.octavio@gmail.com** (personal). Never the work email that also
+  exists on this machine. The repo-local git config sets this; check with
+  `git config user.email` before committing.
+- Ask before pushing.

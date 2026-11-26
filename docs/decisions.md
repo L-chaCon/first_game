@@ -1,0 +1,17 @@
+# Decisions & open questions
+
+## Decisions
+- 2026-11-26 — Follow Handmade Hero's engine path; game design is our own.
+- 2026-11-26 — C-style C++, unity build, `build.sh` with clang, no external libraries.
+- 2026-11-26 — AI writes the platform layers; game layer is the learning focus.
+- 2026-11-26 — macOS platform layer is Objective-C++ (`.mm`) because Cocoa requires it.
+- 2026-11-26 — Platforms: macOS first, then Linux (Omarchy), Switch long-term. No Windows machine.
+- 2026-11-26 — Software rendering. The game is pixel art + text, point-and-click, turn-based.
+- 2026-11-26 — Mouse/pointer is primary input (abstracted so Switch can use touch/stick).
+- 2026-11-26 — Use HMH Days 1–25 for the reasoning, not the Win32 code; see `win32-to-macos.md`.
+- 2026-11-26 — Debugger: lldb in the terminal (Neovim user); nvim-dap optional later.
+- 2026-11-26 — Commits as we go, author montt.octavio@gmail.com (set in repo-local git config).
+
+## Open questions
+- Linux: X11 (via XWayland) or native Wayland? Decide when we get there.
+- Internal resolution for the pixel art (e.g. 320×180, 640×360)? Decide in Phase 2.
