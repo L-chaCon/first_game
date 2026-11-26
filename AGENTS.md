@@ -11,6 +11,9 @@ Read `docs/README.md` first. It lists all docs.
 - **AI owns the platform layers** (macOS now, Linux later, Switch someday): window, input,
   audio, timing, memory, file I/O, hot reload. Write them fully, keep them readable, comment
   the OS-specific parts.
+- **The owner treats the platform layer as a black box.** Don't walk them through Cocoa /
+  OS internals unless asked. Explain things at the level of the contract
+  (`handmade.h`: what the game receives each frame and what it must produce).
 - **The game layer is the learning area.** AI can write code there too, but explain the
   concepts as you go and prefer small steps the owner can follow.
 - The game layer **never** includes OS headers. It talks to the platform only through

@@ -16,6 +16,7 @@
 - 2026-11-26 — Formatting: Casey style via `.clang-format` (repo) and `~/.clang-format` (dotfiles, stowed) as the default for all C/C++.
 - 2026-11-26 — Platform `.mm` includes OS headers before `handmade.cpp` (`#define internal` breaks macOS headers).
 - 2026-11-26 — Temporary `usleep(16000)` frame cap until real frame timing (HMH Day 018).
+- 2026-11-26 — Owner treats the platform layer as a black box (unlike Casey). Owner's world = `handmade.h` (contract) + `handmade.cpp` (game). Days 011–014 shrink the loop to one `GameUpdateAndRender` call per frame; game state (e.g. XOffset/YOffset) moves into game memory then.
 
 ## Open questions
 - Linux: X11 (via XWayland) or native Wayland? Decide when we get there.
