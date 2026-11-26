@@ -42,9 +42,18 @@ program stops right on that line so you can inspect variables. Without lldb, it 
 A breakpoint inside the event loop freezes the window (the app can't process events while
 stopped). That's expected. `c` to continue.
 
+## Gotcha: uninitialized variables
+If you stop on the line that *assigns* a variable, that line hasn't run yet. The variable still
+holds whatever bytes were on the stack (it has an address, but it doesn't point to a real
+object). Printing a field of it may crash the expression with `EXC_BAD_ACCESS`. lldb undoes
+the crash, so nothing breaks. Fix: `n` once, then print again.
+
 ## Exercise (Phase 0)
 1. `lldb build/handmade`
-2. `b macos_handmade.mm:121` (the `switch` on the event type), then `r`
-3. `v Event`, `p (long)[Event type]`, `n` a few times, `c`
+2. Find the line number of the first `switch ([Event type])` (in Neovim: `/switch`), then
+   `b macos_handmade.mm:<that line>` and `r`. Line numbers change when the file is edited or
+   reformatted, so always check. The breakpoint must be *after* `Event` is assigned, or
+   `Event` holds garbage (see "Gotcha: uninitialized variables").
+3. `v Event`, `p Event.type` (shows the enum name), `n` a few times, `c`
 4. Move the mouse over the window, then `c` again: watch which branch runs
 5. `br del 1`, `c`, then quit the app with Escape
