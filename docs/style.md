@@ -14,6 +14,23 @@ compiler, but the code reads like C.
 - Names: `snake_case` for types, `PascalCase` for functions, `PascalCase` for variables
   (that's what HMH does; we can change it).
 
+## Formatting
+`.clang-format` at the repo root encodes Casey's layout. clang-format and clangd (Neovim's LSP)
+both read it:
+- Braces on their own line (Allman), 4-space indent.
+- Return type on its own line in function definitions (`internal void` / `MacCreateMainMenu(void)`).
+- No space before parentheses: `if(x)`, `while(x)`, `switch(x)`.
+- `char *Name` (star next to the name).
+- No line-length limit, comments never rewrapped.
+- Includes never reordered (unity build: order matters).
+
+One difference from Casey: he writes `} break;` after a case block. clang-format can't keep
+that, so `break;` goes on its own line.
+
+Format a file by hand: `clang-format -i code/macos_handmade.mm`.
+`compile_flags.txt` tells clangd how we compile (Objective-C++, our defines), so the editor's
+errors and go-to-definition match the real build.
+
 ## Avoid
 - Classes with inheritance, virtual functions, templates (mostly), exceptions, RTTI.
 - STL / `std::` containers.

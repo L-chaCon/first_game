@@ -12,21 +12,25 @@
 #define local_persist static   // local variable that keeps its value between calls
 #define global_variable static // global visible only in this file
 
-typedef int8_t   int8;
-typedef int16_t  int16;
-typedef int32_t  int32;
-typedef int64_t  int64;
-typedef uint8_t  uint8;
+typedef int8_t int8;
+typedef int16_t int16;
+typedef int32_t int32;
+typedef int64_t int64;
+typedef uint8_t uint8;
 typedef uint16_t uint16;
 typedef uint32_t uint32;
 typedef uint64_t uint64;
-typedef int32    bool32;
-typedef float    real32;
-typedef double   real64;
+typedef int32 bool32;
+typedef float real32;
+typedef double real64;
 
 #if HANDMADE_SLOW
 // Stops in the debugger on the failing line (SIGTRAP). Without a debugger, the program crashes.
-#define Assert(Expression) if(!(Expression)) { __builtin_debugtrap(); }
+#define Assert(Expression)     \
+    if(!(Expression))          \
+    {                          \
+        __builtin_debugtrap(); \
+    }
 #else
 #define Assert(Expression)
 #endif
@@ -137,15 +141,16 @@ main(int ArgCount, const char **Args)
                         const char *Name = "move";
                         switch([Event type])
                         {
-                            case NSEventTypeLeftMouseDown:    Name = "left down";  break;
-                            case NSEventTypeLeftMouseUp:      Name = "left up";    break;
+                            case NSEventTypeLeftMouseDown:    Name = "left down"; break;
+                            case NSEventTypeLeftMouseUp:      Name = "left up"; break;
                             case NSEventTypeRightMouseDown:   Name = "right down"; break;
-                            case NSEventTypeRightMouseUp:     Name = "right up";   break;
-                            case NSEventTypeLeftMouseDragged: Name = "drag";       break;
-                            default: break;
+                            case NSEventTypeRightMouseUp:     Name = "right up"; break;
+                            case NSEventTypeLeftMouseDragged: Name = "drag"; break;
+                            default:                          break;
                         }
                         printf("mouse %-10s x=%7.1f y=%7.1f\n", Name, MouseX, MouseY);
-                    } break;
+                    }
+                    break;
 
                     case NSEventTypeKeyDown:
                     case NSEventTypeKeyUp:
@@ -167,7 +172,8 @@ main(int ArgCount, const char **Args)
                         {
                             ForwardToCocoa = false;
                         }
-                    } break;
+                    }
+                    break;
 
                     default: break;
                 }
