@@ -10,19 +10,19 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 ## Phase 0 — Setup
 | | Step | HMH | Notes |
 |---|---|---|---|
-| ⬜ | `build.sh`, hello world, unity build | 001 | clang |
-| ⬜ | Step through it in lldb | 001 | see `debugging.md` |
+| ✅ | `build.sh`, unity build | 001 | clang |
+| 🟨 | Step through it in lldb (owner does the exercise in `debugging.md`) | 001 | lldb works |
 
-## Phase 1 — First pixels (owner's first goals: events, render, triangle, debug info)
+## Phase 1 — First pixels (events, render, debug info)
 | | Step | HMH | Notes |
 |---|---|---|---|
-| ⬜ | Open a window, own event loop, close cleanly | 002 | Cocoa |
+| ✅ | Open a window, own event loop, close cleanly, print mouse/keys | 002 | Cocoa |
 | ⬜ | Back buffer, animated gradient | 003–005 | CGImage → CALayer |
 | ⬜ | Keyboard + mouse events into a `game_input` struct | 006, 013 | pointer is primary for us |
 | ⬜ | Frame timing, fixed frame rate | 010, 018 | mach_absolute_time |
 | ⬜ | Platform/game split (`handmade_platform.h`) | 011–014 | do this early, it's the core |
 | ⬜ | Draw rectangles | 026+ (DrawRectangle) | |
-| ⬜ | Draw a triangle (software rasterizer) | *(ours)* | edge functions, barycentric |
+| ⬜ | Draw a bitmap (sprite) from memory | ~038 | the real primitive of a 2D pixel-art game |
 | ⬜ | Tiny bitmap font, debug overlay (FPS, ms/frame, mouse pos) | *(ours; HMH does fonts much later, ~160s)* | embedded font in code |
 
 ## Phase 2 — Finish the platform layer

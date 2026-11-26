@@ -1,14 +1,50 @@
 # Debugging
 
-Casey uses the Visual Studio debugger on Windows. We use **lldb** (already installed with the
-Command Line Tools). Terminal-first, fits a Neovim workflow.
+Casey uses the Visual Studio debugger on Windows. We use **lldb** (comes with the Command Line
+Tools) in a terminal split next to Neovim. Optional later: nvim-dap + codelldb to set
+breakpoints from inside Neovim.
 
-## Plan
-1. **Start with plain lldb in a terminal split** next to Neovim. Learn ~10 commands:
-   run, breakpoint, step, next, finish, print, frame variable, backtrace, continue, quit.
-2. **Optional later: nvim-dap + codelldb** to set breakpoints from Neovim and see variables
-   in a side panel. Only if plain lldb feels too slow.
+## Why it works
+`build.sh` compiles with `-g` (keep debug info: source lines, variable names) and `-O0` (no
+optimization, so the machine code follows the source line by line).
 
-No need to switch to VS Code.
+## Start
+```sh
+./build.sh
+lldb build/handmade
+```
 
-Full setup and a cheat sheet will be written in Phase 0.
+## Cheat sheet
+| Command | Short | What it does |
+|---|---|---|
+| `breakpoint set -f macos_handmade.mm -l 121` | `b macos_handmade.mm:121` | stop at a line |
+| `breakpoint set -n main` | `b main` | stop at a function |
+| `breakpoint list` / `breakpoint delete 1` | `br l` / `br del 1` | manage breakpoints |
+| `run` | `r` | start the program |
+| `continue` | `c` | keep running until the next breakpoint |
+| `next` | `n` | run one line, step *over* function calls |
+| `step` | `s` | run one line, step *into* function calls |
+| `finish` | | run until the current function returns |
+| `frame variable` | `v` | show all local variables |
+| `frame variable MouseX` | `v MouseX` | show one variable |
+| `print MouseX * 2` | `p MouseX * 2` | evaluate an expression |
+| `bt` | | backtrace: which functions called us |
+| `gui` | | full-screen text UI: source + variables (Esc to leave) |
+| `kill` / `quit` | `q` | stop the program / leave lldb |
+
+Press Enter on an empty line to repeat the last command (handy with `n`).
+
+## Assert
+`Assert(x)` in our code calls `__builtin_debugtrap()` when `x` is false. Under lldb, the
+program stops right on that line so you can inspect variables. Without lldb, it crashes.
+
+## Gotcha: breakpoints in the event loop
+A breakpoint inside the event loop freezes the window (the app can't process events while
+stopped). That's expected. `c` to continue.
+
+## Exercise (Phase 0)
+1. `lldb build/handmade`
+2. `b macos_handmade.mm:121` (the `switch` on the event type), then `r`
+3. `v Event`, `p (long)[Event type]`, `n` a few times, `c`
+4. Move the mouse over the window, then `c` again: watch which branch runs
+5. `br del 1`, `c`, then quit the app with Escape

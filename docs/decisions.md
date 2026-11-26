@@ -11,6 +11,8 @@
 - 2026-11-26 — Use HMH Days 1–25 for the reasoning, not the Win32 code; see `win32-to-macos.md`.
 - 2026-11-26 — Debugger: lldb in the terminal (Neovim user); nvim-dap optional later.
 - 2026-11-26 — Commits as we go, author montt.octavio@gmail.com (set in repo-local git config).
+- 2026-11-26 — No triangle-first. 2D software renderer builds up: pixels → rectangles → bitmaps → text. A triangle rasterizer is an optional side exercise only.
+- 2026-11-26 — Watch HMH episodes alongside each step, not all upfront.
 
 ## Open questions
 - Linux: X11 (via XWayland) or native Wayland? Decide when we get there.
