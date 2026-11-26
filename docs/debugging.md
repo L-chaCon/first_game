@@ -11,8 +11,13 @@ optimization, so the machine code follows the source line by line).
 ## Start
 ```sh
 ./build.sh
-lldb build/handmade
+./debug.sh      # lldb on build/Handmade.app, with macOS log noise hidden
 ```
+Run without the debugger: `./run.sh`.
+
+Why scripts: macOS wants GUI programs inside an `.app` bundle, and logs noise to the
+terminal for dev builds. The scripts use the real path inside the bundle and set
+`OS_ACTIVITY_MODE=disable` to hide that noise (our `printf` output still shows).
 
 ## Cheat sheet
 | Command | Short | What it does |
@@ -49,7 +54,7 @@ object). Printing a field of it may crash the expression with `EXC_BAD_ACCESS`. 
 the crash, so nothing breaks. Fix: `n` once, then print again.
 
 ## Exercise (Phase 0)
-1. `lldb build/handmade`
+1. `./debug.sh`
 2. Find the line number of the first `switch ([Event type])` (in Neovim: `/switch`), then
    `b macos_handmade.mm:<that line>` and `r`. Line numbers change when the file is edited or
    reformatted, so always check. The breakpoint must be *after* `Event` is assigned, or

@@ -27,7 +27,8 @@ Read `docs/README.md` first. It lists all docs.
 - Keep `docs/` updated: decisions in `docs/decisions.md`, progress in `docs/roadmap.md`,
   concept notes in `docs/concepts/`.
 - Follow `docs/style.md` (C-style C++, unity build, no external libraries, no STL).
-- Build with `./build.sh`. No CMake, no Xcode project.
+- Build with `./build.sh` (produces `build/Handmade.app`). Run with `./run.sh`, debug with
+  `./debug.sh`. No CMake, no Xcode project.
 - Owner uses Neovim + terminal. Debugger is lldb.
 
 ## Git

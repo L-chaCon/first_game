@@ -3,7 +3,27 @@
 # Unity build: one .mm file is the whole program for now.
 set -e
 cd "$(dirname "$0")"
-mkdir -p build
+
+# macOS wants GUI programs inside an .app bundle (a folder with a fixed layout + Info.plist).
+# Without it the system has no app identity and logs noise to the terminal.
+App=build/Handmade.app
+mkdir -p "$App/Contents/MacOS"
+
+cat > "$App/Contents/Info.plist" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>      <string>com.chacon.handmade</string>
+    <key>CFBundleName</key>            <string>Handmade</string>
+    <key>CFBundleExecutable</key>      <string>handmade</string>
+    <key>CFBundlePackageType</key>     <string>APPL</string>
+    <key>CFBundleVersion</key>         <string>0.1</string>
+    <key>NSPrincipalClass</key>        <string>NSApplication</string>
+    <key>NSHighResolutionCapable</key> <true/>
+</dict>
+</plist>
+EOF
 
 # -g                 debug info, so lldb can show source lines and variables
 # -O0                no optimization (easier to debug; variables aren't optimized away)
@@ -15,6 +35,7 @@ CommonFlags="-g -O0 -std=c++17 -Wall -Wextra -Wno-unused-parameter -Wno-unused-f
   -Wno-unused-variable -fno-exceptions -fno-rtti -fobjc-arc \
   -DHANDMADE_INTERNAL=1 -DHANDMADE_SLOW=1"
 
-clang++ $CommonFlags code/macos_handmade.mm -o build/handmade -framework Cocoa -framework QuartzCore
+clang++ $CommonFlags code/macos_handmade.mm -o "$App/Contents/MacOS/handmade" \
+  -framework Cocoa -framework QuartzCore
 
-echo "Built build/handmade"
+echo "Built $App  (run: ./run.sh   debug: ./debug.sh)"

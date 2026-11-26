@@ -190,6 +190,7 @@ main(int ArgCount, const char **Args)
     {
         // NSApp is the one global application object. Regular policy = Dock icon + menu bar.
         [NSApplication sharedApplication];
+        [NSWindow setAllowsAutomaticWindowTabbing:NO]; // no window tabs (also silences a [WindowTab] log)
         [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
 
         HandmadeAppDelegate *Delegate = [[HandmadeAppDelegate alloc] init];
