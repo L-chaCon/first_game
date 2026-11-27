@@ -92,20 +92,20 @@ MacSetupWindowLayer(NSWindow *Window)
 // No window-size query needed (his win32_window_dimension / GetClientRect): the layer scales
 // the image to the window itself. Unlike Casey's version it keeps the aspect ratio.
 internal void
-MacDisplayBufferInWindow(game_offscreen_buffer *Buffer, NSWindow *Window)
+MacDisplayBufferInWindow(game_offscreen_buffer Buffer, NSWindow *Window)
 {
     local_persist CGColorSpaceRef ColorSpace = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
 
     // Copy the pixels, so we can start drawing the next frame while the OS is still
-    // showing this one. ~2 MB per frame: fine for now.
-    size_t MemorySize = (size_t)Buffer->Pitch * Buffer->Height;
-    CFDataRef Data = CFDataCreate(0, (const UInt8 *)Buffer->Memory, MemorySize);
+    // showing this one. ~3.7 MB per frame at 1280x720: fine for now.
+    size_t MemorySize = (size_t)Buffer.Pitch * Buffer.Height;
+    CFDataRef Data = CFDataCreate(0, (const UInt8 *)Buffer.Memory, MemorySize);
     CGDataProviderRef Provider = CGDataProviderCreateWithCFData(Data);
 
     // 32 bits per pixel, read as a little-endian uint32 0xXXRRGGBB, top byte ignored.
     // That's exactly the layout game_offscreen_buffer promises the game.
     CGBitmapInfo BitmapInfo = (CGBitmapInfo)kCGBitmapByteOrder32Little | (CGBitmapInfo)kCGImageAlphaNoneSkipFirst;
-    CGImageRef Image = CGImageCreate(Buffer->Width, Buffer->Height, 8, 32, Buffer->Pitch,
+    CGImageRef Image = CGImageCreate(Buffer.Width, Buffer.Height, 8, 32, Buffer.Pitch,
                                      ColorSpace, BitmapInfo, Provider, 0, false,
                                      kCGRenderingIntentDefault);
 
@@ -204,8 +204,8 @@ main(int ArgCount, const char **Args)
         MacCreateMainMenu();
         [NSApp finishLaunching];
 
-        int32 WindowWidth = 960;
-        int32 WindowHeight = 540;
+        int32 WindowWidth = 1280;
+        int32 WindowHeight = 720;
         NSRect ContentRect = NSMakeRect(0, 0, WindowWidth, WindowHeight);
         NSWindow *Window = [[NSWindow alloc]
             initWithContentRect:ContentRect
@@ -226,8 +226,9 @@ main(int ArgCount, const char **Args)
         [Window makeKeyAndOrderFront:nil];
         [NSApp activateIgnoringOtherApps:YES];
 
-        // Fixed-size back buffer, allocated once (Day 005; Casey uses 1280x720).
-        MacAllocateBackbuffer(&GlobalBackbuffer, 960, 540);
+        // Fixed-size back buffer, allocated once (Day 005). Same size as the window for now;
+        // for pixel art it'll be much smaller and scaled up.
+        MacAllocateBackbuffer(&GlobalBackbuffer, WindowWidth, WindowHeight);
 
         uint32 XOffset = 0;
         uint32 YOffset = 0;
@@ -249,8 +250,8 @@ main(int ArgCount, const char **Args)
                     MacProcessEvent(Event, Window);
                 }
 
-                RenderWeirdGradient(&GlobalBackbuffer, XOffset, YOffset);
-                MacDisplayBufferInWindow(&GlobalBackbuffer, Window);
+                RenderWeirdGradient(GlobalBackbuffer, XOffset, YOffset);
+                MacDisplayBufferInWindow(GlobalBackbuffer, Window);
 
                 ++XOffset;
                 YOffset += 2;

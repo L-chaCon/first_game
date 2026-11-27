@@ -20,15 +20,17 @@ typedef int64_t int64;
 // The platform calls it every frame with growing offsets, so the pattern scrolls.
 // Storing into a uint8 keeps only the low 8 bits, so the colors repeat every 256 pixels
 // and the offsets can grow forever (unsigned overflow wraps, which is well-defined).
-// Buffer is passed by pointer, not copied (HMH Day 005). See docs/concepts/back-buffer.md.
+// Buffer is passed by value: the small struct is copied, but its Memory pointer still
+// points at the same pixels, so the writes land in the real buffer (HMH Day 005 discusses
+// value vs pointer). See docs/concepts/back-buffer.md.
 internal void
-RenderWeirdGradient(game_offscreen_buffer *Buffer, uint32 BlueOffset, uint32 GreenOffset)
+RenderWeirdGradient(game_offscreen_buffer Buffer, uint32 BlueOffset, uint32 GreenOffset)
 {
-    uint8 *Row = (uint8 *)Buffer->Memory;
-    for(int Y = 0; Y < Buffer->Height; ++Y)
+    uint8 *Row = (uint8 *)Buffer.Memory;
+    for(int Y = 0; Y < Buffer.Height; ++Y)
     {
         uint32 *Pixel = (uint32 *)Row;
-        for(int X = 0; X < Buffer->Width; ++X)
+        for(int X = 0; X < Buffer.Width; ++X)
         {
             /*
                          byte:     0  1  2  3
@@ -39,6 +41,6 @@ RenderWeirdGradient(game_offscreen_buffer *Buffer, uint32 BlueOffset, uint32 Gre
             uint8 Green = (uint8)(Y + GreenOffset);
             *Pixel++ = ((Green << 8) | Blue);
         }
-        Row += Buffer->Pitch;
+        Row += Buffer.Pitch;
     }
 }
