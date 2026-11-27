@@ -19,6 +19,7 @@
 - 2026-11-26 — Owner treats the platform layer as a black box (unlike Casey). Owner's world = `handmade.h` (contract) + `handmade.cpp` (game). Days 011–014 shrink the loop to one `GameUpdateAndRender` call per frame; game state (e.g. XOffset/YOffset) moves into game memory then.
 - 2026-11-27 — Game layer grows on demand: nothing added before it's needed. Owner keeps explicit typedefs in `handmade.cpp` (duplicates of `handmade.h` are legal C++; left on purpose).
 - 2026-11-27 — Gradient offsets are `uint32` (unsigned wrap is well-defined).
+- 2026-11-27 — Order: Day 006 done (platform side), skip sound episodes 007–009 for now, go to Day 010 then 011–013. Controller (Switch Pro: stick + A) added right after `game_input` exists.
 
 ## Open questions
 - Linux: X11 (via XWayland) or native Wayland? Decide when we get there.

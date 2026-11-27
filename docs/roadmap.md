@@ -21,6 +21,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 | ⬜ | Keyboard + mouse events into a `game_input` struct | 006, 013 | pointer is primary for us |
 | ⬜ | Frame timing, fixed frame rate | 010, 018 | mach_absolute_time |
 | ⬜ | Platform/game split (`handmade_platform.h`) | 011–014 | do this early, it's the core |
+| ⬜ | Switch Pro Controller: stick moves a game-drawn cursor, A = click (same pointer as the mouse) | 006, 013 | GameController framework, dead zone, Nintendo A/B layout |
 | ⬜ | Draw rectangles | 026+ (DrawRectangle) | |
 | ⬜ | Draw a bitmap (sprite) from memory | ~038 | the real primitive of a 2D pixel-art game |
 | ⬜ | Tiny bitmap font, debug overlay (FPS, ms/frame, mouse pos) | *(ours; HMH does fonts much later, ~160s)* | embedded font in code |
@@ -28,7 +29,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 ## Phase 2 — Finish the platform layer
 | | Step | HMH | Notes |
 |---|---|---|---|
-| ⬜ | Sound output (sine wave) | 007–009, 012 | CoreAudio |
+| ⬜ | Sound output (sine wave). Episodes 007–009 postponed until here | 007–009, 012 | CoreAudio |
 | ⬜ | Debug file I/O | 015 | POSIX |
 | ⬜ | Compiler switches | 016 | clang flags |
 | ⬜ | Gamepad + unified input | 006, 017 | GameController |
