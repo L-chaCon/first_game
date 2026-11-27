@@ -16,6 +16,9 @@
 #include "handmade.cpp"
 
 global_variable bool GlobalRunning;
+global_variable uint32 XOffset;
+global_variable uint32 YOffset;
+
 global_variable game_offscreen_buffer GlobalBackbuffer; // Day 005: one struct instead of loose globals
 
 // --- Cocoa delegates ---------------------------------------------------------
@@ -92,20 +95,20 @@ MacSetupWindowLayer(NSWindow *Window)
 // No window-size query needed (his win32_window_dimension / GetClientRect): the layer scales
 // the image to the window itself. Unlike Casey's version it keeps the aspect ratio.
 internal void
-MacDisplayBufferInWindow(game_offscreen_buffer Buffer, NSWindow *Window)
+MacDisplayBufferInWindow(game_offscreen_buffer *Buffer, NSWindow *Window)
 {
     local_persist CGColorSpaceRef ColorSpace = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
 
     // Copy the pixels, so we can start drawing the next frame while the OS is still
     // showing this one. ~3.7 MB per frame at 1280x720: fine for now.
-    size_t MemorySize = (size_t)Buffer.Pitch * Buffer.Height;
-    CFDataRef Data = CFDataCreate(0, (const UInt8 *)Buffer.Memory, MemorySize);
+    size_t MemorySize = (size_t)Buffer->Pitch * Buffer->Height;
+    CFDataRef Data = CFDataCreate(0, (const UInt8 *)Buffer->Memory, MemorySize);
     CGDataProviderRef Provider = CGDataProviderCreateWithCFData(Data);
 
     // 32 bits per pixel, read as a little-endian uint32 0xXXRRGGBB, top byte ignored.
     // That's exactly the layout game_offscreen_buffer promises the game.
     CGBitmapInfo BitmapInfo = (CGBitmapInfo)kCGBitmapByteOrder32Little | (CGBitmapInfo)kCGImageAlphaNoneSkipFirst;
-    CGImageRef Image = CGImageCreate(Buffer.Width, Buffer.Height, 8, 32, Buffer.Pitch,
+    CGImageRef Image = CGImageCreate(Buffer->Width, Buffer->Height, 8, 32, Buffer->Pitch,
                                      ColorSpace, BitmapInfo, Provider, 0, false,
                                      kCGRenderingIntentDefault);
 
@@ -170,6 +173,23 @@ MacProcessEvent(NSEvent *Event, NSWindow *Window)
             {
                 GlobalRunning = false;
             }
+            uint8 scaleMove = 6;
+            if(KeyCode == 126) // up arrow
+            {
+                YOffset += scaleMove;
+            }
+            if(KeyCode == 125) // down arrow
+            {
+                YOffset -= scaleMove;
+            }
+            if(KeyCode == 123) // left arrow
+            {
+                XOffset -= scaleMove;
+            }
+            if(KeyCode == 124) // right arrow
+            {
+                XOffset += scaleMove;
+            }
 
             // Only pass Cmd+key to Cocoa (so Cmd+Q hits the menu).
             // Plain keys would go nowhere and make the system "beep".
@@ -230,8 +250,8 @@ main(int ArgCount, const char **Args)
         // for pixel art it'll be much smaller and scaled up.
         MacAllocateBackbuffer(&GlobalBackbuffer, WindowWidth, WindowHeight);
 
-        uint32 XOffset = 0;
-        uint32 YOffset = 0;
+        XOffset = 0;
+        YOffset = 0;
 
         // --- Game loop (HMH Day 004) ----------------------------------------------------
         // Every frame: drain all pending events WITHOUT waiting (polling, like PeekMessage),
@@ -250,11 +270,8 @@ main(int ArgCount, const char **Args)
                     MacProcessEvent(Event, Window);
                 }
 
-                RenderWeirdGradient(GlobalBackbuffer, XOffset, YOffset);
-                MacDisplayBufferInWindow(GlobalBackbuffer, Window);
-
-                ++XOffset;
-                YOffset += 2;
+                RenderWeirdGradient(&GlobalBackbuffer, XOffset, YOffset);
+                MacDisplayBufferInWindow(&GlobalBackbuffer, Window);
 
                 fflush(stdout);
 
