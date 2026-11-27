@@ -1,6 +1,6 @@
 // macOS platform layer.
 // Objective-C++ because Cocoa (windows, events) is an Objective-C API.
-// HMH Days 002-005: https://guide.handmadehero.org/code/day002/
+// HMH Days 002-005. Day pages: https://guide.handmadehero.org/code/dayNNN/
 // See docs/win32-to-macos.md for what replaces each Win32 call.
 
 // OS headers FIRST. Our `#define internal static` would break them: macOS headers
@@ -16,7 +16,7 @@
 #include "handmade.cpp"
 
 global_variable bool GlobalRunning;
-global_variable game_offscreen_buffer GlobalBackbuffer;
+global_variable game_offscreen_buffer GlobalBackbuffer; // Day 005: one struct instead of loose globals
 
 // --- Cocoa delegates ---------------------------------------------------------
 // Cocoa reports some things (window closed, app asked to quit) by calling methods
@@ -56,8 +56,10 @@ MacCreateMainMenu(void)
 
 // --- Back buffer (HMH Days 003-005) ----------------------------------------------
 
+// Casey's Win32ResizeDIBSection (Day 003, made fixed-size in Day 005).
 // Ask the OS for memory directly (mmap = macOS's VirtualAlloc). Comes back zeroed (black).
-// Fixed size: the window stretches it when resized, like Casey does in Day 005.
+// Called once at startup with a fixed size, not on every window resize: the window
+// stretches the image instead (Day 005). Pitch = bytes per row (Day 004).
 internal void
 MacAllocateBackbuffer(game_offscreen_buffer *Buffer, int32 Width, int32 Height)
 {
@@ -72,6 +74,8 @@ MacAllocateBackbuffer(game_offscreen_buffer *Buffer, int32 Width, int32 Height)
 }
 
 // The view's layer shows an image. "Layer-hosting": we own the layer, AppKit won't draw over it.
+// Replaces Casey's CS_HREDRAW|CS_VREDRAW + WM_PAINT repaint on resize (Day 005): the layer
+// keeps showing the last frame, rescaled, while the window is resized.
 internal void
 MacSetupWindowLayer(NSWindow *Window)
 {
@@ -84,7 +88,9 @@ MacSetupWindowLayer(NSWindow *Window)
     [View setWantsLayer:YES];
 }
 
-// Hand the finished frame to the OS (macOS's StretchDIBits).
+// Casey's Win32DisplayBufferInWindow (Day 005), i.e. StretchDIBits.
+// No window-size query needed (his win32_window_dimension / GetClientRect): the layer scales
+// the image to the window itself. Unlike Casey's version it keeps the aspect ratio.
 internal void
 MacDisplayBufferInWindow(game_offscreen_buffer *Buffer, NSWindow *Window)
 {
@@ -220,10 +226,11 @@ main(int ArgCount, const char **Args)
         [Window makeKeyAndOrderFront:nil];
         [NSApp activateIgnoringOtherApps:YES];
 
+        // Fixed-size back buffer, allocated once (Day 005; Casey uses 1280x720).
         MacAllocateBackbuffer(&GlobalBackbuffer, 960, 540);
 
-        int32 XOffset = 0;
-        int32 YOffset = 0;
+        uint32 XOffset = 0;
+        uint32 YOffset = 0;
 
         // --- Game loop (HMH Day 004) ----------------------------------------------------
         // Every frame: drain all pending events WITHOUT waiting (polling, like PeekMessage),

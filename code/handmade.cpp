@@ -1,30 +1,44 @@
 // Game layer. This file is yours.
-// It must never include OS headers; it only knows what's in handmade.h.
+// It must never include OS headers. It knows handmade.h (the contract with the platform)
+// and compiler-provided headers like stdint.h, nothing else.
 
 #include "handmade.h"
+#include <stdint.h>
 
-// ============================================================================
-// YOUR TURN — HMH Day 004, "Animating the Back Buffer"
-// https://guide.handmadehero.org/code/day004/
-//
-// Fill every pixel of Buffer with a color that depends on its position, shifted by
-// BlueOffset and GreenOffset. The platform layer calls this every frame with growing
-// offsets, so the pattern scrolls.
-//
-// Casey's "weird gradient": for the pixel at (X, Y),
-//     Blue  = low 8 bits of (X + BlueOffset)
-//     Green = low 8 bits of (Y + GreenOffset)
-//     Red   = 0
-// A uint8 keeps only the low 8 bits by itself: uint8 Blue = (uint8)(X + BlueOffset);
-//
-// Hints (try without them first, read docs/concepts/back-buffer.md if stuck):
-// - Buffer->Memory is a void *. You can't do arithmetic on void *, cast it first.
-// - Walk the rows with a uint8 *Row pointer, moving it by Buffer->Pitch bytes per row.
-// - Inside a row, use a uint32 *Pixel pointer and move it by one pixel at a time.
-// - Build the pixel value with shifts and |:  (Green << 8) | Blue
-// ============================================================================
+typedef uint8_t uint8;
+typedef uint16_t uint16;
+typedef uint32_t uint32;
+typedef uint64_t uint64;
+
+typedef int8_t int8;
+typedef int16_t int16;
+typedef int32_t int32;
+typedef int64_t int64;
+
+// Casey's "weird gradient" (HMH Day 004, https://guide.handmadehero.org/code/day004/).
+// Fills every pixel with a color from its position: Blue from X, Green from Y, no Red.
+// The platform calls it every frame with growing offsets, so the pattern scrolls.
+// Storing into a uint8 keeps only the low 8 bits, so the colors repeat every 256 pixels
+// and the offsets can grow forever (unsigned overflow wraps, which is well-defined).
+// Buffer is passed by pointer, not copied (HMH Day 005). See docs/concepts/back-buffer.md.
 internal void
-RenderWeirdGradient(game_offscreen_buffer *Buffer, int32 BlueOffset, int32 GreenOffset)
+RenderWeirdGradient(game_offscreen_buffer *Buffer, uint32 BlueOffset, uint32 GreenOffset)
 {
-    // TODO(you): write the loops here.
+    uint8 *Row = (uint8 *)Buffer->Memory;
+    for(int Y = 0; Y < Buffer->Height; ++Y)
+    {
+        uint32 *Pixel = (uint32 *)Row;
+        for(int X = 0; X < Buffer->Width; ++X)
+        {
+            /*
+                         byte:     0  1  2  3
+              Pixel in memory: 0x BB GG RR xx
+                   in regiter: 0x xx RR GG BB 
+            */
+            uint8 Blue = (uint8)(X + BlueOffset);
+            uint8 Green = (uint8)(Y + GreenOffset);
+            *Pixel++ = ((Green << 8) | Blue);
+        }
+        Row += Buffer->Pitch;
+    }
 }

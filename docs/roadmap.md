@@ -17,7 +17,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 | | Step | HMH | Notes |
 |---|---|---|---|
 | ✅ | Open a window, own event loop, close cleanly, print mouse/keys | 002 | Cocoa |
-| 🟨 | Back buffer, animated gradient (platform ✅, owner writes `RenderWeirdGradient`) | 003–005 | CGImage → CALayer |
+| ✅ | Back buffer, animated gradient (owner wrote `RenderWeirdGradient`) | 003–005 | CGImage → CALayer |
 | ⬜ | Keyboard + mouse events into a `game_input` struct | 006, 013 | pointer is primary for us |
 | ⬜ | Frame timing, fixed frame rate | 010, 018 | mach_absolute_time |
 | ⬜ | Platform/game split (`handmade_platform.h`) | 011–014 | do this early, it's the core |

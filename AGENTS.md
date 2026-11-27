@@ -16,6 +16,10 @@ Read `docs/README.md` first. It lists all docs.
   (`handmade.h`: what the game receives each frame and what it must produce).
 - **The game layer is the learning area.** AI can write code there too, but explain the
   concepts as you go and prefer small steps the owner can follow.
+- **Don't build game-layer things before they're needed.** The owner wants to add things
+  (types, helpers, structs) explicitly, at the moment the code needs them. Only add to the
+  game side what the current step requires.
+- **Never edit the owner's own comments.** Update AI-written comments freely.
 - The game layer **never** includes OS headers. It talks to the platform only through
   `code/handmade_platform.h`. See the portability rules in `docs/architecture.md`.
 

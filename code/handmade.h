@@ -35,7 +35,9 @@ typedef double real64;
 #endif
 
 // The image the game draws into. The platform layer owns the memory and shows it on screen.
-// (HMH Days 003-005: https://guide.handmadehero.org/code/day004/)
+// HMH Day 003 creates the bitmap; Day 005 bundles its loose globals into one struct like
+// this (win32_offscreen_buffer) so it can be passed around as a unit.
+// https://guide.handmadehero.org/code/day005/
 //
 // Memory layout: Height rows, one after another. Each row is Pitch bytes long.
 // Each pixel is 4 bytes, a uint32 that reads as 0xXXRRGGBB
