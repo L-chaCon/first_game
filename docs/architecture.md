@@ -8,7 +8,7 @@ Design*, https://guide.handmadehero.org/code/day011/):
 +------------------------------+        +--------------------------------+
 |  Platform layer (per OS)     |        |  Game layer (same on every OS) |
 |  code/macos_handmade.mm      | -----> |  code/handmade.cpp             |
-|  later: linux_handmade.cpp   |  calls |                                |
+|  code/linux_handmade.cpp     |  calls |                                |
 |  someday: switch_...         | <----- |  asks for services (file I/O)  |
 |  owns: window, input, audio, |        |  owns: game state, simulation, |
 |  timing, memory, files       |        |  rendering pixels, mixing sound|
@@ -53,14 +53,15 @@ HMH treats the mouse as a debug extra. For us the **pointer is primary**:
   file (`.mm`). The game layer stays plain C-style C++ (`.cpp`).
 - We drive our own loop (poll events each frame) instead of handing control to
   `[NSApp run]`, to match HMH's structure.
-- See `win32-to-macos.md` for the mapping of each Win32 thing Casey uses.
+- See `win32-translation.md` for the mapping of each Win32 thing Casey uses.
 
 ## Planned files (will change as we go)
 ```
 build.sh                    build script (clang)
 code/handmade_platform.h    contract between platform and game
 code/handmade.h / .cpp      game layer
-code/macos_handmade.mm      macOS platform layer
+code/macos_handmade.mm      macOS platform layer (Cocoa)
+code/linux_handmade.cpp     Linux platform layer (X11, runs on Wayland via XWayland)
 build/                      output (git-ignored)
 data/                       assets
 ```

@@ -1,6 +1,4 @@
--xobjective-c++
 -std=c++17
--fobjc-arc
 -Wall
 -DHANDMADE_INTERNAL=1
 -DHANDMADE_SLOW=1

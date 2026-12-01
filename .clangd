@@ -1,0 +1,7 @@
+# clangd (Neovim's C/C++ language server) settings, on top of compile_flags.txt.
+# The .mm file (macOS layer) needs Objective-C ARC. Only add it there: on Linux,
+# -fobjc-arc is an error, and it would break clangd for every file.
+If:
+  PathMatch: .*\.mm
+CompileFlags:
+  Add: [-fobjc-arc]

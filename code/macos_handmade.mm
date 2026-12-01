@@ -1,7 +1,7 @@
 // macOS platform layer.
 // Objective-C++ because Cocoa (windows, events) is an Objective-C API.
 // HMH Days 002-005. Day pages: https://guide.handmadehero.org/code/dayNNN/
-// See docs/win32-to-macos.md for what replaces each Win32 call.
+// See docs/win32-translation.md for what replaces each Win32 call.
 
 // OS headers FIRST. Our `#define internal static` would break them: macOS headers
 // use `internal` as a parameter name.

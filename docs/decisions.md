@@ -8,7 +8,7 @@
 - 2026-11-26 — Platforms: macOS first, then Linux (Omarchy), Switch long-term. No Windows machine.
 - 2026-11-26 — Software rendering. The game is pixel art + text, point-and-click, turn-based.
 - 2026-11-26 — Mouse/pointer is primary input (abstracted so Switch can use touch/stick).
-- 2026-11-26 — Use HMH Days 1–25 for the reasoning, not the Win32 code; see `win32-to-macos.md`.
+- 2026-11-26 — Use HMH Days 1–25 for the reasoning, not the Win32 code; see `win32-translation.md`.
 - 2026-11-26 — Debugger: lldb in the terminal (Neovim user); nvim-dap optional later.
 - 2026-11-26 — Commits as we go, author montt.octavio@gmail.com (set in repo-local git config).
 - 2026-11-26 — No triangle-first. 2D software renderer builds up: pixels → rectangles → bitmaps → text. A triangle rasterizer is an optional side exercise only.
@@ -21,7 +21,9 @@
 - 2026-11-27 — Gradient offsets are `uint32` (unsigned wrap is well-defined).
 - 2026-11-27 — Order: Day 006 done (platform side), skip sound episodes 007–009 for now, go to Day 010 then 011–013. Controller (Switch Pro: stick + A) added right after `game_input` exists.
 - 2026-12-01 — Day 010: frame timer uses `clock_gettime_nsec_np(CLOCK_UPTIME_RAW)` (nanoseconds, no timebase conversion). No cycle counter (no usable rdtsc on Apple Silicon). Measured at 1280x720, -O0, no sleep: ~1.3 ms drawing + ~2.8 ms platform display ≈ 4 ms/frame. `usleep` adds on top and oversleeps (16 ms asked → ~19 ms, ~30 ms/frame total); fixed in Day 018.
+- 2026-12-01 — Linux layer started now (owner wants RAD Debugger, which has early Linux x64 support). Uses X11/Xlib, running on Hyprland through XWayland: much less code than native Wayland (no protocol code generation, no client-side buffers protocol), Casey-like, and RAD Debugger is itself X11. Native Wayland can come later if needed.
+- 2026-12-01 — `build.sh` / `run.sh` / `debug.sh` pick the platform with `uname`. `debug.sh` uses RAD Debugger on Linux when installed.
+- 2026-12-01 — clangd: `-fobjc-arc` only for `.mm` files (`.clangd`), so `compile_flags.txt` also works on Linux.
 
 ## Open questions
-- Linux: X11 (via XWayland) or native Wayland? Decide when we get there.
 - Internal resolution for the pixel art (e.g. 320×180, 640×360)? Decide in Phase 2.

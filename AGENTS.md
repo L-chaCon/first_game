@@ -8,7 +8,7 @@ by doing. Speed of learning matters more than polish.
 Read `docs/README.md` first. It lists all docs.
 
 ## Who does what
-- **AI owns the platform layers** (macOS now, Linux later, Switch someday): window, input,
+- **AI owns the platform layers** (macOS and Linux now, Switch someday): window, input,
   audio, timing, memory, file I/O, hot reload. Write them fully, keep them readable, comment
   the OS-specific parts.
 - **The owner treats the platform layer as a black box.** Don't walk them through Cocoa /
@@ -27,12 +27,14 @@ Read `docs/README.md` first. It lists all docs.
 - Explain concepts when introducing them (the owner asks often; answer plainly).
 - When a step matches an HMH episode, cite it (e.g. "HMH Day 021 — Loading Game Code
   Dynamically", https://guide.handmadehero.org/code/day021/). HMH Days 1–25 are Win32; point
-  to the reasoning and use `docs/win32-to-macos.md` for the macOS equivalent.
+  to the reasoning and use `docs/win32-translation.md` for the macOS / Linux equivalent.
 - Keep `docs/` updated: decisions in `docs/decisions.md`, progress in `docs/roadmap.md`,
   concept notes in `docs/concepts/`.
 - Follow `docs/style.md` (C-style C++, unity build, no external libraries, no STL).
-- Build with `./build.sh` (produces `build/Handmade.app`). Run with `./run.sh`, debug with
-  `./debug.sh`. No CMake, no Xcode project.
+- Build with `./build.sh` (macOS: `build/Handmade.app`, Linux: `build/handmade`). Run with
+  `./run.sh`, debug with `./debug.sh` (lldb on macOS, RAD Debugger on Linux). No CMake, no
+  Xcode project.
+- Keep the macOS and Linux layers doing the same things. When one gains a feature, port it.
 - Owner uses Neovim + terminal. Debugger is lldb.
 
 ## Git

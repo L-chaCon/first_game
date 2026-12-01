@@ -1,8 +1,23 @@
 # Debugging
 
-Casey uses the Visual Studio debugger on Windows. We use **lldb** (comes with the Command Line
+Casey uses the Visual Studio debugger on Windows.
+- **Linux:** the **RAD Debugger** (see "Linux: RAD Debugger" below). Graphical, from the
+  same people who make debuggers for games; closest thing to Casey's Visual Studio workflow.
+- **macOS:** RAD Debugger doesn't run there. We use **lldb** (comes with the Command Line
 Tools) in a terminal split next to Neovim. Optional later: nvim-dap + codelldb to set
 breakpoints from inside Neovim.
+
+## Linux: RAD Debugger
+- Linux support is **early** (v0.9.29-alpha, Sep 2026): x64 only, expect some rough edges.
+  If it misbehaves, `gdb build/handmade` is the fallback.
+- Install on Arch/Omarchy from the AUR: `yay -S raddebugger` (packaged by one of the RAD
+  developers). It's itself an X11 program, so it runs through XWayland like our game.
+- `./debug.sh` opens it with `build/handmade` as the target. Then: click in the source to set
+  a breakpoint, F5 to run, F10 step over, F11 step into, Shift+F5 stop. Hover or use the Watch
+  panel to see variables.
+- Docs: https://github.com/EpicGames/raddebugger
+
+The rest of this page is lldb (macOS).
 
 ## Why it works
 `build.sh` compiles with `-g` (keep debug info: source lines, variable names) and `-O0` (no

@@ -2,7 +2,7 @@
 
 Each step lists the matching Handmade Hero episode(s). Episode pages:
 `https://guide.handmadehero.org/code/dayNNN/` (NNN = 3 digits, e.g. day001).
-Casey works on Windows; see `win32-to-macos.md` for what replaces his API calls.
+Casey works on Windows; see `win32-translation.md` for what replaces his API calls.
 Steps marked *(ours)* aren't in early HMH; we add them because of our game.
 
 Status: ⬜ not started · 🟨 in progress · ✅ done
@@ -45,5 +45,7 @@ when we get there): bitmap loading (HMH ~038), text rendering, clickable objects
 testing, scenes, dialogue / decision trees, simple animation, save/load.
 
 ## Later — more platforms
-- **Linux** (`linux_handmade.cpp`), test on Omarchy (Wayland/Hyprland). Decide X11 vs Wayland then.
+- **Linux** (`code/linux_handmade.cpp`): 🟨 skeleton written (window, events, back buffer,
+  arrow keys, frame timing + cycles), **not yet run on the Omarchy machine**. Then it tracks
+  the Mac layer step by step. Display is 1:1 (no scaling) for now.
 - **Nintendo Switch** — needs Nintendo developer program access.
