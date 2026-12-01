@@ -20,6 +20,7 @@
 - 2026-11-27 — Game layer grows on demand: nothing added before it's needed. Owner keeps explicit typedefs in `handmade.cpp` (duplicates of `handmade.h` are legal C++; left on purpose).
 - 2026-11-27 — Gradient offsets are `uint32` (unsigned wrap is well-defined).
 - 2026-11-27 — Order: Day 006 done (platform side), skip sound episodes 007–009 for now, go to Day 010 then 011–013. Controller (Switch Pro: stick + A) added right after `game_input` exists.
+- 2026-12-01 — Day 010: frame timer uses `clock_gettime_nsec_np(CLOCK_UPTIME_RAW)` (nanoseconds, no timebase conversion). No cycle counter (no usable rdtsc on Apple Silicon). Measured at 1280x720, -O0, no sleep: ~1.3 ms drawing + ~2.8 ms platform display ≈ 4 ms/frame. `usleep` adds on top and oversleeps (16 ms asked → ~19 ms, ~30 ms/frame total); fixed in Day 018.
 
 ## Open questions
 - Linux: X11 (via XWayland) or native Wayland? Decide when we get there.

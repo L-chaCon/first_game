@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#include <time.h>
 
 // Unity build: the game layer is compiled as part of this same file.
 // Later (HMH Day 021) it becomes a separate .dylib we can hot reload.
@@ -257,6 +258,8 @@ main(int ArgCount, const char **Args)
         // Every frame: drain all pending events WITHOUT waiting (polling, like PeekMessage),
         // then draw, then show the frame.
         GlobalRunning = true;
+
+        uint64 LastCounter = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
         while(GlobalRunning)
         {
             @autoreleasepool
@@ -275,9 +278,18 @@ main(int ArgCount, const char **Args)
 
                 fflush(stdout);
 
-                // TEMPORARY: ~60 frames per second so the CPU doesn't spin at 100%.
-                // Replaced by real frame timing in HMH Day 018.
-                usleep(16000);
+                // TEMPORARY: keeps the CPU from spinning at 100%. Not a real frame cap: the sleep
+                // is added on top of the frame's work, and usleep oversleeps. Replaced by real
+                // frame timing in HMH Day 018.
+                usleep(8000);
+
+                // This is the recommended time API by apple. Returs in nanoS
+                uint64 EndCounter = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+                uint64 ElapsedNS = EndCounter - LastCounter;
+                real64 MSPerFrame = (real64)ElapsedNS / 1000000.0; // nanoseconds → milliseconds
+                real64 FPS = 1000.0 / MSPerFrame;                  // how many frames fit in 1000 ms
+                printf("%.2fms/f, %.2ff/s\n", MSPerFrame, FPS);
+                LastCounter = EndCounter;
             }
         }
 

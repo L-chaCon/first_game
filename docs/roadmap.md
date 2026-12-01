@@ -19,7 +19,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 | ✅ | Open a window, own event loop, close cleanly, print mouse/keys | 002 | Cocoa |
 | ✅ | Back buffer, animated gradient (owner wrote `RenderWeirdGradient`) | 003–005 | CGImage → CALayer |
 | ⬜ | Keyboard + mouse events into a `game_input` struct | 006, 013 | pointer is primary for us |
-| ⬜ | Frame timing, fixed frame rate | 010, 018 | mach_absolute_time |
+| 🟨 | Frame timing: measure ms/frame + FPS (010 ✅, owner), fixed frame rate (018 ⬜) | 010, 018 | `clock_gettime_nsec_np(CLOCK_UPTIME_RAW)` |
 | ⬜ | Platform/game split (`handmade_platform.h`) | 011–014 | do this early, it's the core |
 | ⬜ | Switch Pro Controller: stick moves a game-drawn cursor, A = click (same pointer as the mouse) | 006, 013 | GameController framework, dead zone, Nintendo A/B layout |
 | ⬜ | Draw rectangles | 026+ (DrawRectangle) | |
