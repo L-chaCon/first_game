@@ -8,8 +8,8 @@ Design*, https://guide.handmadehero.org/code/day011/):
 +------------------------------+        +--------------------------------+
 |  Platform layer (per OS)     |        |  Game layer (same on every OS) |
 |  code/macos_handmade.mm      | -----> |  code/handmade.cpp             |
-|  code/linux_handmade.cpp     |  calls |                                |
-|  someday: switch_...         | <----- |  asks for services (file I/O)  |
+|  later: linux_, switch_...   |  calls |                                |
+|                              | <----- |  asks for services (file I/O)  |
 |  owns: window, input, audio, |        |  owns: game state, simulation, |
 |  timing, memory, files       |        |  rendering pixels, mixing sound|
 +------------------------------+        +--------------------------------+
@@ -61,7 +61,6 @@ build.sh                    build script (clang)
 code/handmade_platform.h    contract between platform and game
 code/handmade.h / .cpp      game layer
 code/macos_handmade.mm      macOS platform layer (Cocoa)
-code/linux_handmade.cpp     Linux platform layer (X11, runs on Wayland via XWayland)
 build/                      output (git-ignored)
 data/                       assets
 ```

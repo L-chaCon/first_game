@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build script. Like Casey's build.bat (HMH Day 001): call the compiler directly, no IDE.
 # Unity build: one platform file is the whole program; it #includes the game.
-# Picks the platform layer from the OS: macOS -> code/macos_handmade.mm, Linux -> code/linux_handmade.cpp
+# macOS only for now (the Linux layer was removed on 2026-12-09; see docs/decisions.md).
 set -e
 cd "$(dirname "$0")"
 mkdir -p build
@@ -42,11 +42,6 @@ EOF
     clang++ $CommonFlags -fobjc-arc code/macos_handmade.mm -o "$App/Contents/MacOS/handmade" \
       -framework Cocoa -framework QuartzCore
     echo "Built $App  (run: ./run.sh   debug: ./debug.sh)"
-    ;;
-Linux)
-    # -lX11: the X11 client library (window, events, drawing). Comes with the libx11 package.
-    clang++ $CommonFlags code/linux_handmade.cpp -o build/handmade -lX11
-    echo "Built build/handmade  (run: ./run.sh   debug: ./debug.sh)"
     ;;
 *)
     echo "No platform layer for $(uname -s) yet" >&2

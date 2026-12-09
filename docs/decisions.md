@@ -25,5 +25,8 @@
 - 2026-12-01 — `build.sh` / `run.sh` / `debug.sh` pick the platform with `uname`. `debug.sh` uses RAD Debugger on Linux when installed.
 - 2026-12-01 — clangd: `-fobjc-arc` only for `.mm` files (`.clangd`), so `compile_flags.txt` also works on Linux.
 
+- 2026-12-09 — Linux layer removed for now to cut complexity while the platform/game split (HMH Days 011–013) happens on macOS. It comes back after the split. The X11 skeleton is in git history (commit 298ea66); the X11/RAD Debugger reasoning above still holds. `build.sh` / `run.sh` / `debug.sh` are macOS-only until then.
+- 2026-12-09 — Frame timing printout (Day 010) removed from the macOS loop by the owner; it returns with real frame timing (Day 018).
+
 ## Open questions
 - Internal resolution for the pixel art (e.g. 320×180, 640×360)? Decide in Phase 2.

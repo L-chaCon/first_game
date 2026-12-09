@@ -8,7 +8,7 @@ by doing. Speed of learning matters more than polish.
 Read `docs/README.md` first. It lists all docs.
 
 ## Who does what
-- **AI owns the platform layers** (macOS and Linux now, Switch someday): window, input,
+- **AI owns the platform layers** (macOS now; Linux and Switch later): window, input,
   audio, timing, memory, file I/O, hot reload. Write them fully, keep them readable, comment
   the OS-specific parts.
 - **The owner treats the platform layer as a black box.** Don't walk them through Cocoa /
@@ -31,10 +31,11 @@ Read `docs/README.md` first. It lists all docs.
 - Keep `docs/` updated: decisions in `docs/decisions.md`, progress in `docs/roadmap.md`,
   concept notes in `docs/concepts/`.
 - Follow `docs/style.md` (C-style C++, unity build, no external libraries, no STL).
-- Build with `./build.sh` (macOS: `build/Handmade.app`, Linux: `build/handmade`). Run with
-  `./run.sh`, debug with `./debug.sh` (lldb on macOS, RAD Debugger on Linux). No CMake, no
+- Build with `./build.sh` (output: `build/Handmade.app`). Run with
+  `./run.sh`, debug with `./debug.sh` (lldb). No CMake, no
   Xcode project.
-- Keep the macOS and Linux layers doing the same things. When one gains a feature, port it.
+- macOS is the only platform layer for now. The Linux layer was removed on 2026-12-09 to cut
+  complexity; it comes back after the platform/game split is done (see `docs/decisions.md`).
 - Owner uses Neovim + terminal. Debugger is lldb.
 
 ## Git

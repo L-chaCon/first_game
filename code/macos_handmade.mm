@@ -1,6 +1,6 @@
 // macOS platform layer.
 // Objective-C++ because Cocoa (windows, events) is an Objective-C API.
-// HMH Days 002-005. Day pages: https://guide.handmadehero.org/code/dayNNN/
+// HMH Days 002-010. Day pages: https://guide.handmadehero.org/code/dayNNN/
 // See docs/win32-translation.md for what replaces each Win32 call.
 
 // OS headers FIRST. Our `#define internal static` would break them: macOS headers
@@ -10,15 +10,27 @@
 #include <stdio.h>
 #include <sys/mman.h>
 #include <unistd.h>
-#include <time.h>
 
 // Unity build: the game layer is compiled as part of this same file.
 // Later (HMH Day 021) it becomes a separate .dylib we can hot reload.
 #include "handmade.cpp"
 
 global_variable bool GlobalRunning;
-global_variable uint32 XOffset;
-global_variable uint32 YOffset;
+
+// For the inputs
+global_variable uint32 XOffset = 0;
+global_variable uint32 YOffset = 0;
+
+// For the pixel buffer
+// Fixed on purpose: every pixel is a 32-bit 0xXXRRGGBB value (see handmade.h), and the game
+// writes it as one uint32. Not a setting; changing it would mean changing the pixel format.
+// No ';' after a #define: the text is pasted as-is, so a ';' would end up mid-expression.
+#define BYTES_PER_PIXEL 4
+
+// For the window
+// TODO: (octavio): Find a better way of configuring this
+global_variable int32 WindowWidth = 1280;
+global_variable int32 WindowHeight = 720;
 
 global_variable game_offscreen_buffer GlobalBackbuffer; // Day 005: one struct instead of loose globals
 
@@ -69,8 +81,7 @@ MacAllocateBackbuffer(game_offscreen_buffer *Buffer, int32 Width, int32 Height)
 {
     Buffer->Width = Width;
     Buffer->Height = Height;
-    Buffer->BytesPerPixel = 4;
-    Buffer->Pitch = Width * Buffer->BytesPerPixel;
+    Buffer->Pitch = Width * BYTES_PER_PIXEL;
 
     size_t MemorySize = (size_t)Buffer->Pitch * Buffer->Height;
     Buffer->Memory = mmap(0, MemorySize, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
@@ -225,8 +236,6 @@ main(int ArgCount, const char **Args)
         MacCreateMainMenu();
         [NSApp finishLaunching];
 
-        int32 WindowWidth = 1280;
-        int32 WindowHeight = 720;
         NSRect ContentRect = NSMakeRect(0, 0, WindowWidth, WindowHeight);
         NSWindow *Window = [[NSWindow alloc]
             initWithContentRect:ContentRect
@@ -251,15 +260,10 @@ main(int ArgCount, const char **Args)
         // for pixel art it'll be much smaller and scaled up.
         MacAllocateBackbuffer(&GlobalBackbuffer, WindowWidth, WindowHeight);
 
-        XOffset = 0;
-        YOffset = 0;
-
         // --- Game loop (HMH Day 004) ----------------------------------------------------
         // Every frame: drain all pending events WITHOUT waiting (polling, like PeekMessage),
         // then draw, then show the frame.
         GlobalRunning = true;
-
-        uint64 LastCounter = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
         while(GlobalRunning)
         {
             @autoreleasepool
@@ -273,7 +277,7 @@ main(int ArgCount, const char **Args)
                     MacProcessEvent(Event, Window);
                 }
 
-                RenderWeirdGradient(&GlobalBackbuffer, XOffset, YOffset);
+                GameUpdateAndRender(&GlobalBackbuffer);
                 MacDisplayBufferInWindow(&GlobalBackbuffer, Window);
 
                 fflush(stdout);
@@ -282,17 +286,8 @@ main(int ArgCount, const char **Args)
                 // is added on top of the frame's work, and usleep oversleeps. Replaced by real
                 // frame timing in HMH Day 018.
                 usleep(8000);
-
-                // This is the recommended time API by apple. Returs in nanoS
-                uint64 EndCounter = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
-                uint64 ElapsedNS = EndCounter - LastCounter;
-                real64 MSPerFrame = (real64)ElapsedNS / 1000000.0; // nanoseconds → milliseconds
-                real64 FPS = 1000.0 / MSPerFrame;                  // how many frames fit in 1000 ms
-                printf("%.2fms/f, %.2ff/s\n", MSPerFrame, FPS);
-                LastCounter = EndCounter;
             }
         }
-
         printf("bye\n");
     }
     return 0;

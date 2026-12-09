@@ -8,6 +8,7 @@ Tools) in a terminal split next to Neovim. Optional later: nvim-dap + codelldb t
 breakpoints from inside Neovim.
 
 ## Linux: RAD Debugger
+(The Linux layer is removed for now, see `decisions.md`. Kept for when it returns.)
 - Linux support is **early** (v0.9.29-alpha, Sep 2026): x64 only, expect some rough edges.
   If it misbehaves, `gdb build/handmade` is the fallback.
 - Install on Arch/Omarchy from the AUR: `yay -S raddebugger` (packaged by one of the RAD

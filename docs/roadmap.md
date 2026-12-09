@@ -45,7 +45,6 @@ when we get there): bitmap loading (HMH ~038), text rendering, clickable objects
 testing, scenes, dialogue / decision trees, simple animation, save/load.
 
 ## Later — more platforms
-- **Linux** (`code/linux_handmade.cpp`): 🟨 skeleton written (window, events, back buffer,
-  arrow keys, frame timing + cycles), **not yet run on the Omarchy machine**. Then it tracks
-  the Mac layer step by step. Display is 1:1 (no scaling) for now.
+- **Linux**: ⬜ removed for now (2026-12-09). Comes back once the platform/game split is
+  done on macOS. The old X11 skeleton is in git (commit 298ea66, `code/linux_handmade.cpp`).
 - **Nintendo Switch** — needs Nintendo developer program access.

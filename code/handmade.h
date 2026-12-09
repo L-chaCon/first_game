@@ -1,5 +1,4 @@
 #if !defined(HANDMADE_H)
-#define HANDMADE_H
 
 // Game layer header. Shared by every platform. No OS headers allowed here
 // (stdint.h is fine: it comes with the compiler, not the OS).
@@ -45,10 +44,12 @@ typedef double real64;
 struct game_offscreen_buffer
 {
     void *Memory;
-    int32 Width;         // pixels per row
-    int32 Height;        // number of rows
-    int32 Pitch;         // bytes from the start of one row to the start of the next
-    int32 BytesPerPixel; // 4
+    int32 Width;  // pixels per row
+    int32 Height; // number of rows
+    int32 Pitch;  // bytes from the start of one row to the start of the next
 };
 
+internal void GameUpdateAndRender(game_offscreen_buffer *Buffer);
+
+#define HANDMADE_H
 #endif

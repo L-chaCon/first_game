@@ -13,7 +13,7 @@ other systems. How we use those episodes:
 A community macOS port of HMH exists for comparison: https://github.com/itfrombit/osx_handmade
 (older, but useful to see how someone else mapped it).
 
-Linux layer: X11 through Xlib (`code/linux_handmade.cpp`). On Wayland desktops (Omarchy /
+Linux layer (removed for now, see `decisions.md`; the Linux column is kept for when it returns): X11 through Xlib. On Wayland desktops (Omarchy /
 Hyprland) it runs through XWayland. See `decisions.md` for why X11 and not native Wayland.
 
 | Concept | Win32 (Casey) | macOS (us) | Linux (us) | HMH |

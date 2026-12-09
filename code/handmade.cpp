@@ -3,21 +3,10 @@
 // and compiler-provided headers like stdint.h, nothing else.
 
 #include "handmade.h"
-#include <stdint.h>
-
-typedef uint8_t uint8;
-typedef uint16_t uint16;
-typedef uint32_t uint32;
-typedef uint64_t uint64;
-
-typedef int8_t int8;
-typedef int16_t int16;
-typedef int32_t int32;
-typedef int64_t int64;
 
 // Casey's "weird gradient" (HMH Day 004, https://guide.handmadehero.org/code/day004/).
 // Fills every pixel with a color from its position: Blue from X, Green from Y, no Red.
-// The platform calls it every frame with growing offsets, so the pattern scrolls.
+// GameUpdateAndRender calls it every frame; growing offsets would scroll the pattern.
 // Storing into a uint8 keeps only the low 8 bits, so the colors repeat every 256 pixels
 // and the offsets can grow forever (unsigned overflow wraps, which is well-defined).
 // Buffer is passed by pointer (HMH Day 005 discusses value vs pointer; from Day 011 on
@@ -34,7 +23,7 @@ RenderWeirdGradient(game_offscreen_buffer *Buffer, uint32 BlueOffset, uint32 Gre
             /*
                          byte:     0  1  2  3
               Pixel in memory: 0x BB GG RR xx
-                   in regiter: 0x xx RR GG BB 
+                  in register: 0x xx RR GG BB
             */
             uint8 Blue = (uint8)(X + BlueOffset);
             uint8 Green = (uint8)(Y + GreenOffset);
@@ -42,4 +31,12 @@ RenderWeirdGradient(game_offscreen_buffer *Buffer, uint32 BlueOffset, uint32 Gre
         }
         Row += Buffer->Pitch;
     }
+}
+
+internal void
+GameUpdateAndRender(game_offscreen_buffer *Buffer)
+{
+    local_persist uint32 BlueOffset = 0;
+    local_persist uint32 GreenOffset = 0;
+    RenderWeirdGradient(Buffer, BlueOffset, GreenOffset);
 }
